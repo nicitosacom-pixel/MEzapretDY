@@ -1,0 +1,169 @@
+name: Build MZDY
+on: workflow_dispatch
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: git clone --depth 1 --branch v.1.8.3 --recurse-submodules --shallow-submodules https://github.com/romanvht/ByeByeDPI.git app-src
+      - name: MZDY
+        working-directory: app-src
+        run: |
+          mkdir -p app/src/main/assets
+          echo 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 | base64 -d > mz.p12
+          curl -fsSL 'https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/Nunito%5Bwght%5D.ttf' -o app/src/main/assets/n.ttf
+          cat > app/src/main/assets/ui.html <<'HTML'
+          <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+          <style>
+          @font-face{font-family:N;src:url(n.ttf)}
+          :root{--bg:#000;--c:#0b1440;--a:#2746d8}
+          *{box-sizing:border-box;font-family:N,sans-serif;-webkit-tap-highlight-color:transparent}
+          body{margin:0;background:var(--bg);color:#e8ecff;height:100vh;overflow:hidden}
+          canvas{position:fixed;inset:0}
+          section{position:fixed;inset:0 0 90px;overflow:auto;padding:40px 22px;text-align:center;opacity:0;pointer-events:none;filter:blur(12px);transition:.5s}
+          section.on{opacity:1;pointer-events:auto;filter:none}
+          .card{background:linear-gradient(140deg,#ffffff1c,var(--c));border:1px solid #ffffff2a;border-radius:24px;padding:18px;margin:12px 0;transition:.6s}
+          .hid{opacity:0;filter:blur(10px);transform:translateY(30px)}
+          button{border:0;color:inherit;font-size:16px}
+          .row{display:block;width:100%;text-align:left}
+          #go{width:210px;height:210px;border-radius:50%;margin-top:14vh;font-size:54px;background:radial-gradient(circle at 35% 25%,#aaa,#333 70%);box-shadow:0 0 40px #0008;transition:.6s}
+          #go.run{background:radial-gradient(circle at 35% 25%,#8fa8ff,var(--a) 45%,#081040);box-shadow:0 0 70px var(--a)}
+          #go.fade{opacity:0;transform:scale(.6)}
+          #word{position:absolute;left:0;right:0;top:calc(14vh + 110px);font-size:52px;font-weight:800;background:linear-gradient(#fff,#8d96a8,#eef);-webkit-background-clip:text;color:transparent;opacity:0;pointer-events:none}
+          #word.show{animation:bl .7s infinite alternate}
+          @keyframes bl{from{opacity:.25}to{opacity:1}}
+          nav{position:fixed;bottom:10px;left:12px;right:12px;height:72px;display:flex;border-radius:30px;background:#0b1440cc;border:1px solid #ffffff22}
+          nav button{flex:1;background:none;opacity:.5}
+          nav button.on{opacity:1}
+          #splash{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:.8s;z-index:9}
+          #splash b{font-size:46px;color:#16257a;animation:sp 2s infinite}
+          @keyframes sp{50%{color:#fff}}
+          </style>
+          <canvas id="s"></canvas>
+          <section><h1>🍃 Описание</h1><div class="card">Мы создали, наверное, лучшее, что сейчас нужно человечеству, живущему в РФ.</div>
+          <div class="card"><b>Что это?</b><p>Одна кнопка, которая помогает YouTube и Discord открываться без VPN-сервера. Запрет меняет то, как пакеты выглядят для фильтров провайдера.</p></div>
+          <div class="card"><b>Зачем?</b><p>Включил и забыл: трафик идёт напрямую, остальные приложения работают как обычно. Если перестало грузить, подбери другой обход в настройках.</p></div>
+          <small>Project by MeInfo Technology</small></section>
+          <section class="on"><h2>MEzapretDY</h2><button id="go">⏻</button><div id="word">MZDY</div><p id="st"></p></section>
+          <section><div class="card"><svg width="80" height="80" viewBox="0 0 40 40" stroke="#999" stroke-width="2" fill="none"><circle cx="20" cy="20" r="19"/><circle cx="20" cy="12" r="4"/><path d="M20 16v11m-7-7h14m-7 7-6 8m6-8 6 8"/></svg><h3>Гость</h3></div>
+          <div class="card">Тема<br><br><button class="card" onclick="theme(0)">Синяя ночь</button> <button class="card" onclick="theme(1)">Чёрная</button> <button class="card" onclick="theme(2)">Фиолет</button></div>
+          <button class="card row" onclick="stars()">✨ Звёзды вкл/выкл</button>
+          <button class="card row" onclick="App.tile()">📌 Добавить кнопку в шторку</button>
+          <button class="card row" onclick="App.battery()">🔋 Не отключать в фоне</button>
+          <button class="card row" onclick="App.vpn()">🔁 Постоянный режим (настройки Android)</button>
+          <button class="card row" onclick="App.notes()">🔔 Уведомления</button>
+          <button class="card row" onclick="App.advanced()">🛠 Подбор обхода и сайты</button></section>
+          <nav><button>🍃<br>Описание</button><button class="on">⏻<br>MEzapretDY</button><button>⚙️<br>Настройки</button></nav>
+          <div id="splash"><b>MEzapretDY</b><p>Project by MeInfo Technology</p></div>
+          <script>
+          const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],L=localStorage
+          setTimeout(()=>{splash.style.opacity=0;splash.style.pointerEvents='none'},3200)
+          all('nav button').forEach((b,i)=>b.onclick=()=>all('nav button').forEach((x,j)=>{x.classList.toggle('on',i==j);all('section')[j].classList.toggle('on',i==j)}))
+          const io=new IntersectionObserver(e=>e.forEach(x=>x.target.classList.toggle('hid',!x.isIntersecting)))
+          all('.row,section>.card').forEach(x=>io.observe(x))
+          function theme(n){const t=[['#000','#0b1440','#2746d8'],['#000','#0d0d10','#4a5a8a'],['#05000c','#1d0b40','#6b35d8']][n];['bg','c','a'].forEach((k,i)=>document.documentElement.style.setProperty('--'+k,t[i]));L.t=n}
+          theme(+L.t||0)
+          function stars(){L.off=L.off?'':'1'}
+          const g=s.getContext('2d'),P=[...Array(90)].map(()=>[Math.random(),Math.random(),Math.random()*1.6+.3])
+          s.width=innerWidth;s.height=innerHeight
+          !function f(){g.clearRect(0,0,s.width,s.height);if(!L.off){g.fillStyle='#cdd8ff';P.forEach(p=>{p[1]=(p[1]+p[2]/4000)%1;g.fillRect(p[0]*s.width,p[1]*s.height,p[2],p[2])})}requestAnimationFrame(f)}()
+          let was=App.on()
+          function paint(v){go.classList.toggle('run',v);st.textContent=v?'Запрет включён':'Нажми, чтобы включить'}
+          paint(was)
+          go.onclick=()=>App.toggle()
+          setInterval(()=>{const v=App.on();if(v==was)return;was=v;paint(v);if(v){go.classList.add('fade');word.classList.add('show');setTimeout(()=>{go.classList.remove('fade');word.classList.remove('show')},1700)}},200)
+          </script>
+          HTML
+          cat > app/src/main/java/io/github/romanvht/byedpi/activities/MzdyActivity.kt <<'KT'
+          package io.github.romanvht.byedpi.activities
+          import android.app.Activity
+          import android.app.StatusBarManager
+          import android.content.ComponentName
+          import android.content.Intent
+          import android.graphics.drawable.Icon
+          import android.net.VpnService
+          import android.os.Build
+          import android.os.Bundle
+          import android.provider.Settings
+          import android.webkit.JavascriptInterface
+          import android.webkit.WebView
+          import android.widget.Toast
+          import androidx.core.content.edit
+          import io.github.romanvht.byedpi.R
+          import io.github.romanvht.byedpi.data.*
+          import io.github.romanvht.byedpi.services.*
+          import io.github.romanvht.byedpi.utility.*
+
+          class MzdyActivity : Activity() {
+              override fun onCreate(b: Bundle?) {
+                  super.onCreate(b)
+                  val p = getPreferences()
+                  if (!p.contains("applist_type")) p.edit {
+                      putString("applist_type", "whitelist")
+                      putStringSet("selected_apps", setOf("com.google.android.youtube", "com.discord", "app.revanced.android.youtube"))
+                      putBoolean("autostart", true)
+                  }
+                  ServiceManager.refresh(this)
+                  val w = WebView(this)
+                  w.setBackgroundColor(-16777216)
+                  w.settings.javaScriptEnabled = true
+                  w.settings.domStorageEnabled = true
+                  w.addJavascriptInterface(Bridge(), "App")
+                  w.loadUrl("file:///android_asset/ui.html")
+                  setContentView(w)
+                  if (!PermissionUtils.hasNotificationPermission(this)) PermissionUtils.requestNotificationPermission(this, 2)
+              }
+
+              override fun onActivityResult(r: Int, c: Int, d: Intent?) {
+                  if (r == 1 && c == RESULT_OK) ServiceManager.start(this, Mode.VPN)
+              }
+
+              private fun ui(f: () -> Unit) = runOnUiThread { f() }
+
+              inner class Bridge {
+                  private val c = this@MzdyActivity
+                  @JavascriptInterface fun on() = appStatus.first == AppStatus.Running
+                  @JavascriptInterface fun toggle() { ui {
+                      if (on()) ServiceManager.stop() else {
+                          val i = VpnService.prepare(c)
+                          if (i != null) startActivityForResult(i, 1) else ServiceManager.start(c, Mode.VPN)
+                      }
+                  } }
+                  @JavascriptInterface fun tile() { ui {
+                      if (Build.VERSION.SDK_INT >= 33) getSystemService(StatusBarManager::class.java).requestAddTileService(
+                          ComponentName(c, QuickTileService::class.java), "MZDY", Icon.createWithResource(c, R.drawable.ic_power), mainExecutor) {}
+                      else Toast.makeText(c, "Открой шторку, нажми карандаш и перетащи MZDY", Toast.LENGTH_LONG).show()
+                  } }
+                  @JavascriptInterface fun battery() { ui { PermissionUtils.requestBatteryOptimization(c) } }
+                  @JavascriptInterface fun vpn() { ui { startActivity(Intent(Settings.ACTION_VPN_SETTINGS)) } }
+                  @JavascriptInterface fun notes() { ui { startActivity(Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", packageName)) } }
+                  @JavascriptInterface fun advanced() { ui { startActivity(Intent(c, MainActivity::class.java)) } }
+              }
+          }
+          KT
+          cat > patch.py <<'PY'
+          import re, glob
+          def sub(p, a, b):
+              s = open(p, encoding='utf-8').read()
+              assert a in s, (p, a)
+              open(p, 'w', encoding='utf-8').write(s.replace(a, b, 1))
+          G = 'app/build.gradle.kts'
+          sub(G, 'applicationId = "io.github.romanvht.byedpi"', 'applicationId = "com.mzdy.app"')
+          sub(G, 'versionCode = 1830', 'versionCode = 2000 + (System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 0)')
+          sub(G, 'buildTypes {', 'signingConfigs { getByName("debug") { storeFile = file("../mz.p12"); storePassword = "android"; keyAlias = "mzdy"; keyPassword = "android" } }\n    buildTypes {')
+          M = 'app/src/main/AndroidManifest.xml'
+          s = open(M).read()
+          s = re.sub(r'<category\s+android:name="android.intent.category.(LEANBACK_)?LAUNCHER"\s*/>', '', s)
+          s = s.replace('</application>', '<activity android:name=".activities.MzdyActivity" android:exported="true" android:theme="@android:style/Theme.Material.NoActionBar"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application>')
+          open(M, 'w').write(s)
+          for p in glob.glob('app/src/main/res/values*/strings.xml'):
+              s = open(p, encoding='utf-8').read()
+              s = re.sub(r'(<string name="app_name"[^>]*>).*?(</string>)', r'\g<1>MZDY\2', s)
+              open(p, 'w', encoding='utf-8').write(s)
+          PY
+          python3 patch.py
+      - run: chmod +x gradlew && ./gradlew assembleDebug
+        working-directory: app-src
+      - uses: actions/upload-artifact@v4
+        with: { name: MZDY, path: app-src/app/build/outputs/apk/debug/*universal*.apk }
