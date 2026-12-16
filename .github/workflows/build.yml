@@ -45,13 +45,13 @@ jobs:
           #splash{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:.8s;z-index:9}
           #splash b{font-size:46px;color:#16257a;animation:sp 2s infinite}
           @keyframes sp{50%{color:#fff}}
-          </style>
+          #sheet{position:fixed;inset:0;z-index:5;padding:40px 22px;background:#000e;overflow:auto;opacity:0;pointer-events:none;transform:translateY(40px);transition:.4s;text-align:center}#sheet.on{opacity:1;pointer-events:auto;transform:none}.svc{display:flex;align-items:center;gap:14px;width:100%;opacity:.45}.svc img,.ph{width:42px;height:42px;border-radius:12px;line-height:42px;text-align:center;background:var(--a)}.svc img{background:none}.svc.sel{opacity:1;border-color:var(--a);box-shadow:0 0 18px var(--a)}.bar{height:8px;border-radius:8px;background:#ffffff18;overflow:hidden;margin:16px 0}.bar i{display:block;height:100%;width:0;background:var(--a);transition:.3s}</style>
           <canvas id="s"></canvas>
           <section><h1>🍃 Описание</h1><div class="card">Мы создали, наверное, лучшее, что сейчас нужно человечеству, живущему в РФ.</div>
           <div class="card"><b>Что это?</b><p>Одна кнопка, которая помогает YouTube и Discord открываться без VPN-сервера. Запрет меняет то, как пакеты выглядят для фильтров провайдера.</p></div>
           <div class="card"><b>Зачем?</b><p>Включил и забыл: трафик идёт напрямую, остальные приложения работают как обычно. Если перестало грузить, подбери другой обход в настройках.</p></div>
           <small>Project by MeInfo Technology</small></section>
-          <section class="on"><h2>MEzapretDY</h2><button id="go">⏻</button><div id="word">MZDY</div><p id="st"></p></section>
+          <section class="on"><h2>MEzapretDY</h2><button id="go">⏻</button><div id="word">MZDY</div><p id="st"></p><button class="card" onclick="sheet.classList.add('on')">⚡ Подобрать обход</button></section>
           <section><div class="card"><svg width="80" height="80" viewBox="0 0 40 40" stroke="#999" stroke-width="2" fill="none"><circle cx="20" cy="20" r="19"/><circle cx="20" cy="12" r="4"/><path d="M20 16v11m-7-7h14m-7 7-6 8m6-8 6 8"/></svg><h3>Гость</h3></div>
           <div class="card">Тема<br><br><button class="card" onclick="theme(0)">Синяя ночь</button> <button class="card" onclick="theme(1)">Чёрная</button> <button class="card" onclick="theme(2)">Фиолет</button></div>
           <button class="card row" onclick="stars()">✨ Звёзды вкл/выкл</button>
@@ -61,6 +61,7 @@ jobs:
           <button class="card row" onclick="App.notes()">🔔 Уведомления</button>
           <button class="card row" onclick="App.advanced()">🛠 Подбор обхода и сайты</button></section>
           <nav><button>🍃<br>Описание</button><button class="on">⏻<br>MEzapretDY</button><button>⚙️<br>Настройки</button></nav>
+          <div id="sheet"><h2>Что ускорить?</h2><div id="list"></div><div class="bar"><i id="fill"></i></div><p id="info"></p><button class="card" id="scan">Найти лучший</button> <button class="card" onclick="sheet.classList.remove('on')">Закрыть</button></div>
           <div id="splash"><img src="logo.webp" alt="" style="width:min(80vw,320px)"><b>MEzapretDY</b><p>Project by MeInfo Technology</p></div>
           <script>
           const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],L=localStorage
@@ -79,6 +80,15 @@ jobs:
           paint(was)
           go.onclick=()=>App.toggle()
           setInterval(()=>{const v=App.on();if(v==was)return;was=v;paint(v);if(v){go.classList.add('fade');word.classList.add('show');setTimeout(()=>{go.classList.remove('fade');word.classList.remove('show')},1700)}},200)
+          const sel=new Set((L.sv||'yt,ds').split(','))
+          ;[['yt','YouTube','com.google.android.youtube'],['ds','Discord','com.discord'],['ig','Instagram','com.instagram.android'],['x','X','com.twitter.android']].forEach(([k,n,p])=>{
+          const b=document.createElement('button'),i=App.icon(p)
+          b.className='card svc'+(sel.has(k)?' sel':'')
+          b.innerHTML=(i?'<img src="'+i+'">':'<span class="ph">'+n[0]+'</span>')+n
+          b.onclick=()=>{b.classList.toggle('sel')?sel.add(k):sel.delete(k);L.sv=[...sel]}
+          list.append(b)})
+          scan.onclick=()=>App.find([...sel].join())
+          setInterval(()=>{const [n,m]=App.prog().split('|');fill.style.width=n+'%';info.textContent=m},300)
           </script>
           HTML
           cat > app/src/main/java/io/github/romanvht/byedpi/activities/MzdyActivity.kt <<'KT'
@@ -94,6 +104,11 @@ jobs:
           import android.provider.Settings
           import android.webkit.JavascriptInterface
           import android.webkit.WebView
+          import android.graphics.Bitmap
+          import android.graphics.Canvas
+          import android.util.Base64
+          import java.io.ByteArrayOutputStream
+          import kotlinx.coroutines.*
           import android.widget.Toast
           import androidx.core.content.edit
           import io.github.romanvht.byedpi.R
@@ -127,6 +142,53 @@ jobs:
 
               private fun ui(f: () -> Unit) = runOnUiThread { f() }
 
+              @Volatile private var msg = ""
+              @Volatile private var pct = 0
+              private val services = mapOf(
+                  "yt" to ("com.google.android.youtube" to "youtube.com i.ytimg.com yt3.ggpht.com manifest.googlevideo.com"),
+                  "ds" to ("com.discord" to "discord.com gateway.discord.gg cdn.discordapp.com"),
+                  "ig" to ("com.instagram.android" to "instagram.com static.cdninstagram.com"),
+                  "x" to ("com.twitter.android" to "x.com abs.twimg.com"))
+
+              private fun search(keys: List<String>) {
+                  val chosen = keys.mapNotNull { services[it] }
+                  if (TestService.isRunning || chosen.isEmpty()) return
+                  val p = getPreferences()
+                  val apps = chosen.map { it.first }.toMutableSet()
+                  if ("yt" in keys) apps.add("app.revanced.android.youtube")
+                  p.edit(commit = true) {
+                      putString("mz_sites", chosen.joinToString(" ") { it.second })
+                      putStringSet("selected_apps", apps)
+                      putString("byedpi_proxytest_delay", "0")
+                      putString("byedpi_proxytest_requests", "1")
+                      putString("byedpi_proxytest_timeout", "3")
+                      putString("byedpi_proxytest_limit", "20")
+                  }
+                  msg = "Запускаю проверку"
+                  pct = 0
+                  MainScope().launch {
+                      TestService.start(this@MzdyActivity)
+                      fun list() = TestService.state.value.strategies
+                      fun great() = list().count { it.isCompleted && it.totalRequests > 0 && it.successCount == it.totalRequests }
+                      while (TestService.isRunning) {
+                          val done = list().count { it.isCompleted }
+                          if (list().isNotEmpty()) pct = done * 100 / list().size
+                          msg = "Проверено $done, отличных: ${great()} из 3"
+                          if (great() >= 3) TestService.stop()
+                          delay(300)
+                      }
+                      p.edit { remove("mz_sites") }
+                      fun time(r: StrategyResult) = r.siteResults.mapNotNull { it.responseTimeMs }.average()
+                      val best = list().filter { it.successCount > 0 }.minWithOrNull(compareBy<StrategyResult> { -it.successCount }.thenBy { time(it) })
+                      pct = 100
+                      if (best == null) msg = "Ничего не подошло. Проверь интернет и DNS"
+                      else {
+                          p.edit { putString("byedpi_cmd_args", best.command); putBoolean("byedpi_enable_cmd_settings", true) }
+                          msg = "Готово: ${best.successCount} из ${best.totalRequests} сайтов, ответ ${time(best).toInt()} мс"
+                          if (VpnService.prepare(this@MzdyActivity) == null) ServiceManager.start(this@MzdyActivity, Mode.VPN)
+                      }
+                  }
+              }
               inner class Bridge {
                   private val c = this@MzdyActivity
                   @JavascriptInterface fun on() = appStatus.first == AppStatus.Running
@@ -144,6 +206,17 @@ jobs:
                   @JavascriptInterface fun battery() { ui { PermissionUtils.requestBatteryOptimization(c) } }
                   @JavascriptInterface fun vpn() { ui { startActivity(Intent(Settings.ACTION_VPN_SETTINGS)) } }
                   @JavascriptInterface fun notes() { ui { startActivity(Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", packageName)) } }
+                  @JavascriptInterface fun find(keys: String) { ui { search(keys.split(",")) } }
+                  @JavascriptInterface fun prog() = "$pct|$msg"
+                  @JavascriptInterface fun icon(pkg: String): String = try {
+                      val d = packageManager.getApplicationIcon(pkg)
+                      val b = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888)
+                      d.setBounds(0, 0, 96, 96)
+                      d.draw(Canvas(b))
+                      val o = ByteArrayOutputStream()
+                      b.compress(Bitmap.CompressFormat.PNG, 100, o)
+                      "data:image/png;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP)
+                  } catch (e: Exception) { "" }
                   @JavascriptInterface fun advanced() { ui { startActivity(Intent(c, MainActivity::class.java)) } }
               }
           }
@@ -158,6 +231,7 @@ jobs:
           sub(G, 'applicationId = "io.github.romanvht.byedpi"', 'applicationId = "com.mzdy.app"')
           sub(G, 'versionCode = 1830', 'versionCode = 2000 + (System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 0)')
           sub(G, 'buildTypes {', 'signingConfigs { getByName("debug") { storeFile = file("../mz.p12"); storePassword = "android"; keyAlias = "mzdy"; keyPassword = "android" } }\n    buildTypes {')
+          sub('app/src/main/java/io/github/romanvht/byedpi/services/TestService.kt', 'TestSettings(DomainListUtils.getActiveDomains(this).toList()', 'TestSettings(prefs.getString("mz_sites", null)?.split(" ") ?: DomainListUtils.getActiveDomains(this).toList()')
           M = 'app/src/main/AndroidManifest.xml'
           s = open(M).read()
           s = re.sub(r'<category\s+android:name="android.intent.category.(LEANBACK_)?LAUNCHER"\s*/>', '', s)
