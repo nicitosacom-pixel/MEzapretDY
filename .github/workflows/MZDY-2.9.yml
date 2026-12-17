@@ -476,6 +476,7 @@ jobs:
               open(p, 'w', encoding='utf-8').write(s)
           PY
           python3 patch.py
+          sed -i '/mavenCentral()/i\        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }' settings.gradle.kts
       - run: ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager "ndk;27.0.12077973"
       - run: chmod +x gradlew && ./gradlew assembleDebug
         working-directory: app-src
